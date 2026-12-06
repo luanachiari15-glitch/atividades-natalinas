@@ -183,6 +183,12 @@ body {
   padding-top: max(0.55rem, env(safe-area-inset-top));
 }
 
+/* Pula layout/pintura de seções fora da tela até chegar perto (mobile-first) */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
+}
+
 /* Respeito rigoroso a prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   html {

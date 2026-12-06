@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ImageIcon, Palette, Gift, Sparkles, MessageCircle, User } from "lucide-react";
 import type { ImageItem } from "../config";
 
@@ -20,6 +20,7 @@ interface MediaSlotProps {
   className?: string;
   badgeText?: string;
   imgPosition?: "center" | "top";
+  onImageLoad?: () => void;
 }
 
 const TONE_STYLES: Record<
@@ -115,24 +116,46 @@ export function MediaSlot({
   className = "",
   badgeText,
   imgPosition = "center",
+  onImageLoad,
 }: MediaSlotProps) {
   const [imgError, setImgError] = useState(false);
+  const [loaded, setLoaded] = useState(eager);
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const hasRealImage = Boolean(item.src && item.src.trim().length > 0 && !imgError);
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setLoaded(true);
+      onImageLoad?.();
+    }
+  }, [item.src, onImageLoad]);
 
   if (hasRealImage) {
     return (
       <div className={`relative overflow-hidden bg-[#FFF5F5] ${className}`}>
+        {!loaded && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-br from-[#FFF1F2] via-[#FFE4E8] to-[#FFF5F5] animate-pulse"
+          />
+        )}
         <img
+          ref={imgRef}
           src={item.src}
           alt={item.legenda}
           loading={eager ? "eager" : "lazy"}
-          decoding={eager ? "sync" : "async"}
-          fetchPriority={eager ? "high" : "auto"}
+          decoding="async"
+          fetchPriority={eager ? "high" : "low"}
           referrerPolicy="no-referrer"
+          onLoad={() => {
+            setLoaded(true);
+            onImageLoad?.();
+          }}
           onError={() => setImgError(true)}
-          className={`w-full h-full object-cover block select-none ${
-            imgPosition === "top" ? "object-top" : "object-center"
-          }`}
+          className={`w-full h-full object-cover block select-none transition-opacity duration-200 ${
+            loaded ? "opacity-100" : "opacity-0"
+          } ${imgPosition === "top" ? "object-top" : "object-center"}`}
           draggable={false}
         />
       </div>

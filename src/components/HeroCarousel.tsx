@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ImageItem } from "../config";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { MediaSlot } from "./MediaSlot";
@@ -13,8 +13,12 @@ interface HeroCarouselProps {
 const SLIDE_TONES = ["festive", "warm", "gold", "mint"] as const;
 
 /**
- * Card vertical 4:5 com cantos de 24px e brilho vermelho,
+ * Card vertical 3:4 com cantos de 24px e brilho vermelho,
  * troca automática a cada 3 segundos, swipe no celular e pontinhos de navegação.
+ *
+ * Mobile-first: na entrada da página carrega SOMENTE o slide 1 (hero-1.webp).
+ * Os demais slides só são montados progressivamente depois que o primeiro termina,
+ * garantindo LCP ultrarrápido no 4G/mobile sem disputa de banda.
  */
 export function HeroCarousel({
   slides,
@@ -22,13 +26,51 @@ export function HeroCarousel({
   showCaption = false,
   captionText = "Arraste para o lado e veja o que você recebe.",
 }: HeroCarouselProps) {
-  const safeSlides = slides.length > 0 ? slides : [{ src: "", legenda: "Mockup do Livro de Colorir" }];
+  const safeSlides =
+    slides.length > 0 ? slides : [{ src: "", legenda: "Mockup do Livro de Colorir" }];
   const [active, setActive] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [firstSlideReady, setFirstSlideReady] = useState(false);
+  const [mountedSlides, setMountedSlides] = useState<Set<number>>(() => new Set([0]));
   const reducedMotion = usePrefersReducedMotion();
 
   const touchStartX = useRef<number | null>(null);
   const touchDeltaX = useRef<number>(0);
+
+  const ensureSlideMounted = useCallback(
+    (indices: number[]) => {
+      setMountedSlides((prev) => {
+        let changed = false;
+        const next = new Set(prev);
+        for (const rawIdx of indices) {
+          const idx = ((rawIdx % safeSlides.length) + safeSlides.length) % safeSlides.length;
+          if (!next.has(idx)) {
+            next.add(idx);
+            changed = true;
+          }
+        }
+        return changed ? next : prev;
+      });
+    },
+    [safeSlides.length]
+  );
+
+  const handleFirstSlideLoad = useCallback(() => {
+    setFirstSlideReady(true);
+  }, []);
+
+  // Fallback de segurança: libera o slide 2 após 1s caso onLoad demore
+  useEffect(() => {
+    if (firstSlideReady) return;
+    const t = window.setTimeout(() => setFirstSlideReady(true), 1000);
+    return () => window.clearTimeout(t);
+  }, [firstSlideReady]);
+
+  // Assim que o slide 1 carrega (ou quando troca de slide), pré-carrega apenas o próximo e o anterior
+  useEffect(() => {
+    if (!firstSlideReady && active === 0) return;
+    ensureSlideMounted([active, active + 1, active - 1]);
+  }, [active, firstSlideReady, ensureSlideMounted]);
 
   useEffect(() => {
     if (reducedMotion || isPaused || safeSlides.length <= 1) return;
@@ -39,17 +81,22 @@ export function HeroCarousel({
   }, [reducedMotion, isPaused, safeSlides.length]);
 
   const goPrev = () => {
-    setActive((prev) => (prev - 1 + safeSlides.length) % safeSlides.length);
+    const target = (active - 1 + safeSlides.length) % safeSlides.length;
+    ensureSlideMounted([target, target - 1]);
+    setActive(target);
   };
 
   const goNext = () => {
-    setActive((prev) => (prev + 1) % safeSlides.length);
+    const target = (active + 1) % safeSlides.length;
+    ensureSlideMounted([target, target + 1]);
+    setActive(target);
   };
 
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
     touchDeltaX.current = 0;
     setIsPaused(true);
+    ensureSlideMounted([active + 1, active - 1]);
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
@@ -71,9 +118,13 @@ export function HeroCarousel({
   };
 
   return (
-    <div className={`w-full mx-auto ${compact ? "max-w-[230px]" : "max-w-[310px] sm:max-w-[335px]"}`}>
+    <div
+      className={`w-full mx-auto ${
+        compact ? "max-w-[230px]" : "max-w-[310px] sm:max-w-[335px]"
+      }`}
+    >
       <div
-        className="relative aspect-[3/4] w-full overflow-hidden hero-card-glow border-[3px] border-white bg-white touch-pan-y select-none"
+        className="relative aspect-[3/4] w-full overflow-hidden hero-card-glow border-[3px] border-white bg-[#FFF5F5] touch-pan-y select-none"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
         onTouchStart={handleTouchStart}
@@ -84,23 +135,34 @@ export function HeroCarousel({
         aria-label="Prévia do material Natal Encantado"
       >
         <div
-          className="flex h-full w-full transition-transform duration-500 ease-out"
+          className="flex h-full w-full transition-transform duration-500 ease-out will-change-transform"
           style={{
             transform: `translate3d(-${active * 100}%, 0, 0)`,
           }}
         >
-          {safeSlides.map((slide, idx) => (
-            <div key={idx} className="w-full h-full shrink-0">
-              <MediaSlot
-                item={slide}
-                tone={SLIDE_TONES[idx % SLIDE_TONES.length]}
-                eager={idx === 0 && !compact}
-                compact={compact}
-                badgeText={`Slide ${idx + 1} de ${safeSlides.length}`}
-                className="w-full h-full rounded-[20px]"
-              />
-            </div>
-          ))}
+          {safeSlides.map((slide, idx) => {
+            const shouldMount = mountedSlides.has(idx);
+            return (
+              <div key={idx} className="w-full h-full shrink-0">
+                {shouldMount ? (
+                  <MediaSlot
+                    item={slide}
+                    tone={SLIDE_TONES[idx % SLIDE_TONES.length]}
+                    eager={idx === 0 && !compact}
+                    compact={compact}
+                    badgeText={`Slide ${idx + 1} de ${safeSlides.length}`}
+                    onImageLoad={idx === 0 ? handleFirstSlideLoad : undefined}
+                    className="w-full h-full rounded-[20px]"
+                  />
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className="w-full h-full rounded-[20px] bg-gradient-to-br from-[#FFF1F2] via-[#FFE4E8] to-[#FFF5F5]"
+                  />
+                )}
+              </div>
+            );
+          })}
         </div>
 
         {/* Pontinhos de navegação na base do card */}
@@ -119,7 +181,10 @@ export function HeroCarousel({
                   role="tab"
                   aria-selected={isCurrent}
                   aria-label={`Ver imagem ${idx + 1} de ${safeSlides.length}`}
-                  onClick={() => setActive(idx)}
+                  onClick={() => {
+                    ensureSlideMounted([idx, idx + 1]);
+                    setActive(idx);
+                  }}
                   className={`h-2 rounded-full transition-all duration-200 cursor-pointer ${
                     isCurrent ? "w-5 bg-white" : "w-2 bg-white/55 hover:bg-white/80"
                   }`}

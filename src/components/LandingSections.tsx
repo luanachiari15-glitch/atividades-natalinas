@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, X, Plus, Minus, ShieldCheck } from "lucide-react";
 import {
   CONFIG,
@@ -103,7 +103,11 @@ export function HeroSection() {
                     <img
                       src={avatarUrl}
                       alt={`Avaliadora ${i + 1}`}
+                      width={32}
+                      height={32}
                       loading="eager"
+                      decoding="async"
+                      fetchPriority="low"
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover"
                     />
@@ -552,11 +556,38 @@ export function OffersSection({
 }: OfferActionsProps & { countdown: CountdownState }) {
   const multiplier = getKitMultiplier();
   const discountInfo = getCompletoDiscountInfo();
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  // Pré-aquece as imagens dos pop-ups (kit-2.webp e pack.webp) só quando o usuário chega em #ofertas
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          const urls = [CONFIG.imagens.popupSimplesCapa.src, CONFIG.imagens.packCapa.src];
+          urls.forEach((src) => {
+            if (!src) return;
+            const img = new Image();
+            img.decoding = "async";
+            img.src = src;
+          });
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "200px 0px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <section
+      ref={sectionRef}
       id="ofertas"
-      className="w-full bg-red-grad py-12 px-4 @2xl:py-16 scroll-mt-14"
+      className="cv-auto w-full bg-red-grad py-12 px-4 @2xl:py-16 scroll-mt-14"
     >
       <div className="max-w-[540px] mx-auto text-center">
         <h2 className="font-display font-bold text-white text-[30px] @md:text-[36px] leading-tight">
@@ -720,7 +751,7 @@ export function OffersSection({
 // =============================================================================
 export function GuaranteeSection() {
   return (
-    <section className="py-10 px-4 @2xl:py-14 bg-white">
+    <section className="cv-auto py-10 px-4 @2xl:py-14 bg-white">
       <div className="max-w-[640px] mx-auto card-soft border border-[#E5F7EB] p-6 @md:p-7 flex flex-col @md:flex-row items-center gap-5 text-center @md:text-left">
         {/* Selo verde redondo "7 dias" */}
         <div className="w-[88px] h-[88px] rounded-full bg-green-cta text-white flex flex-col items-center justify-center shrink-0 shadow-[0_10px_24px_rgba(34,197,94,0.35)]">
@@ -744,7 +775,7 @@ export function SpecialistSection() {
   const { especialista } = CONFIG;
 
   return (
-    <section className="py-11 px-4 @2xl:py-16 bg-gradient-to-b from-white to-[#FFF7F7]">
+    <section className="cv-auto py-11 px-4 @2xl:py-16 bg-gradient-to-b from-white to-[#FFF7F7]">
       <div className="max-w-[920px] mx-auto">
         <div className="text-center">
           <span className="inline-block px-4 py-1.5 rounded-full bg-[#FFE4E8] text-[#C1121F] text-[11.5px] font-extrabold uppercase tracking-wider">
@@ -832,7 +863,7 @@ export function FaqSection() {
   };
 
   return (
-    <section className="py-11 px-4 @2xl:py-16">
+    <section className="cv-auto py-11 px-4 @2xl:py-16">
       <div className="max-w-[740px] mx-auto">
         <h2 className="font-display font-bold text-center text-[#1F171A] text-[25px] @md:text-[30px] leading-tight">
           Perguntas Frequentes

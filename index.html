@@ -23,7 +23,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#C1121F" />
 
-    <!-- Preload da primeira imagem do Hero para abertura instantânea no 4G -->
+    <!-- Preload prioritário da primeira imagem do Hero para LCP instantâneo no mobile -->
     <link
       rel="preload"
       as="image"
@@ -32,13 +32,26 @@
       fetchpriority="high"
     />
 
-    <!-- Google Fonts: Poppins (600/700/800) para títulos e Inter (400/500/700) para corpo -->
+    <!-- Google Fonts sem bloquear a renderização inicial no mobile -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap"
+    />
+    <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
 
     <!-- ============================================================
          META PIXEL: COLE O CÓDIGO DO SEU META PIXEL LOGO ABAIXO
