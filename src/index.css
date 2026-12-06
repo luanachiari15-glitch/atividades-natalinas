@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Poppins", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --red-start: #c1121f;
+  --red-end: #e63946;
+  --green-start: #22c55e;
+  --green-end: #16a34a;
+  --dark-start: #1a0a10;
+  --dark-end: #2b0d17;
+  --dark-accent: #ff4d5a;
+  --peach-bg: #fff3dc;
+  --peach-border: #f5b942;
+  --orange-start: #f59e0b;
+  --orange-end: #ea580c;
+  --bg-page-top: #fff5f5;
+  --bg-page-bottom: #ffffff;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  color: #1f171a;
+  background-color: #fff5f5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background: linear-gradient(180deg, #fff5f5 0%, #ffffff 32%, #fff8f8 68%, #ffffff 100%);
+  overflow-x: hidden;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Foco visível acessível em todos os elementos interativos */
+:focus-visible {
+  outline: 3px solid #e63946;
+  outline-offset: 2px;
+}
+
+/* Degradês oficiais da identidade visual */
+.bg-red-grad {
+  background: linear-gradient(135deg, #c1121f 0%, #e63946 100%);
+}
+
+.bg-dark-grad {
+  background: linear-gradient(160deg, #1a0a10 0%, #2b0d17 100%);
+}
+
+.bg-green-cta {
+  background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+  box-shadow: 0 10px 30px rgba(34, 197, 94, 0.45);
+}
+
+.bg-green-cta:hover {
+  filter: brightness(1.04);
+  box-shadow: 0 14px 34px rgba(34, 197, 94, 0.55);
+}
+
+.bg-orange-cta {
+  background: linear-gradient(180deg, #f59e0b 0%, #ea580c 100%);
+  box-shadow: 0 10px 26px rgba(234, 88, 12, 0.4);
+}
+
+.bg-orange-cta:hover {
+  filter: brightness(1.04);
+}
+
+.bg-upsell-bar {
+  background: linear-gradient(90deg, #16a34a 0%, #c1121f 55%, #e63946 100%);
+}
+
+/* Sombra longa e suave dos cards brancos */
+.card-soft {
+  background-color: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 12px 32px -6px rgba(31, 23, 26, 0.08), 0 4px 12px -2px rgba(193, 18, 31, 0.04);
+}
+
+/* Brilho vermelho do card vertical no Hero */
+.hero-card-glow {
+  border-radius: 24px;
+  box-shadow: 0 20px 50px -8px rgba(230, 57, 70, 0.34), 0 6px 20px rgba(193, 18, 31, 0.16);
+}
+
+/* Carrossel infinito contínuo (compositor-only) */
+@keyframes marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marquee-left var(--marquee-duration, 32s) linear infinite;
+}
+
+.marquee-viewport:hover .marquee-track,
+.marquee-viewport:active .marquee-track,
+.marquee-viewport:focus-within .marquee-track,
+.marquee-track.is-paused {
+  animation-play-state: paused;
+}
+
+/* Animação de entrada dos modais (250ms) */
+@keyframes modal-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-overlay-in {
+  animation: modal-fade-in 250ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-modal-in {
+  animation: modal-pop-in 250ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Animação do pop-up de compradores no canto superior direito */
+@keyframes toast-slide-in {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, -8px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes toast-slide-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(24px, -6px, 0) scale(0.96);
+  }
+}
+
+.animate-toast-in {
+  animation: toast-slide-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-toast-out {
+  animation: toast-slide-out 260ms ease-in both;
+}
+
+/* Utilitário de safe-area superior para iPhones */
+.safe-top-bar {
+  padding-top: max(0.55rem, env(safe-area-inset-top));
+}
+
+/* Respeito rigoroso a prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee-track {
+    animation: none !important;
+  }
+  .animate-overlay-in,
+  .animate-modal-in,
+  .animate-toast-in,
+  .animate-toast-out {
+    animation-duration: 0.01ms !important;
+  }
+}
