@@ -93,7 +93,7 @@ export const CONFIG = {
       { src: "/img/hero-4.webp", legenda: "Desenhos em alta qualidade com traço limpo em A4" },
       { src: "/img/hero-5.webp", legenda: "Moldes e bônus exclusivos de Natal para montar em família" },
       { src: "/img/hero-6.webp", legenda: "Jogos Natalinos, Cartinhas Mágicas e Diploma inclusos" },
-      { src: "/img/hero-7.webp", legenda: "Acesso imediato pelo app Colora no celular ou computador" },
+      { src: "/img/hero-7.webp", legenda: "Acesso imediato ao material no celular ou computador" },
     ] as ImageItem[],
 
     // Seção "O QUE VOCÊ RECEBE:" — Carrossel infinito (9 imagens)

@@ -468,7 +468,7 @@ export function ThreeStepsSection() {
     {
       num: 1,
       title: "PASSO 1 – ESCOLHA",
-      desc: `Acesse o app Colora e escolha entre as +${CONFIG.quantidade.completo} atividades de Natal.`,
+      desc: `Acesse o material e escolha entre as +${CONFIG.quantidade.completo} atividades de Natal.`,
     },
     {
       num: 2,
@@ -664,7 +664,7 @@ export function OffersSection({
 
           <div className="mt-4 flex items-start gap-2.5 text-[14.5px] @md:text-[15px] text-[#2A1D21]">
             <CheckBadge tone="green" />
-            <span className="font-semibold">Acesso imediato ao app Colora</span>
+            <span className="font-semibold">Acesso imediato ao material</span>
           </div>
 
           {/* Bloco de preço do Kit Completo */}
@@ -721,7 +721,7 @@ export function OffersSection({
             </li>
             <li className="flex items-start gap-2.5">
               <CheckBadge tone="green" />
-              <span>Acesso ao app Colora</span>
+              <span>Acesso ao material</span>
             </li>
             <li className="flex items-start gap-2.5">
               <CheckBadge tone="green" />
@@ -839,7 +839,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "6. Funciona no celular?",
-    a: "O app Colora funciona no celular e no computador. Para imprimir, você precisa de uma impressora ou levar o PDF a uma papelaria.",
+    a: "O material funciona no celular e no computador. Para imprimir, você precisa de uma impressora ou levar o PDF a uma papelaria.",
   },
   {
     q: "7. Quando vou receber?",
@@ -847,7 +847,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "8. Como acesso o material?",
-    a: "Você recebe no e-mail da compra o acesso ao app Colora, onde ficam o livro e os bônus.",
+    a: "Você recebe no e-mail da compra o acesso ao material, onde ficam o livro e os bônus.",
   },
   {
     q: "9. E se eu não gostar?",
